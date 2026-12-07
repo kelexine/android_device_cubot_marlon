@@ -49,8 +49,9 @@ bool MT6762Tuner::setThermalPpmPolicy(bool allowThrottling) {
     const std::string stateStr = allowThrottling ? "1" : "0";
     while (std::getline(policyFile, line)) {
         if (line.find("PWR_THRO") != std::string::npos || line.find("THERMAL") != std::string::npos) {
-            if (line.length() >= 2 && line.front() == '[') {
-                std::string idx(1, line[1]);
+            auto closeBracket = line.find(']');
+            if (line.front() == '[' && closeBracket != std::string::npos && closeBracket > 1) {
+                std::string idx = line.substr(1, closeBracket - 1);
                 writeNode(PPM_POLICY_STATUS, idx + " " + stateStr);
             }
         }
@@ -125,8 +126,8 @@ bool MT6762Tuner::applyProfile(int profile) {
 
     case 0: // BALANCED
     default:
-        setCpuClusterLimits(CLUSTER_LITTLE, LITTLE_FREQ_MIN, LITTLE_FREQ_MAX);
-        setCpuClusterLimits(CLUSTER_BIG, BIG_FREQ_MIN, BIG_FREQ_MAX);
+        setCpuClusterLimits(CLUSTER_LITTLE, -1, -1);
+        setCpuClusterLimits(CLUSTER_BIG, -1, -1);
         setThermalPpmPolicy(true);
         setDramOppFloor(DRAM_OPP_UNBOOSTED);
         setGedGpuBoost(lowestGpuLevel);

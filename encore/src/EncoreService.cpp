@@ -74,9 +74,7 @@ EncoreService::EncoreService()
 ::ndk::ScopedAStatus EncoreService::setTouchBoost(bool in_enabled) {
     std::lock_guard<std::mutex> lock(mLock);
     mTouchBoost = in_enabled;
-    if (mGameMode || in_enabled) {
-        mTuner.setTouchBoost(in_enabled);
-    }
+    mTuner.setTouchBoost(in_enabled);
     return ::ndk::ScopedAStatus::ok();
 }
 
