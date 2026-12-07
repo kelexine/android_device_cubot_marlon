@@ -89,8 +89,7 @@ public class DeviceSettingsFragment extends PreferenceFragmentCompat
             return;
         }
         if (!DoubleTapToWakeController.isSupported()) {
-            pref.setEnabled(false);
-            pref.setSummary(R.string.feature_not_supported_summary);
+            pref.setVisible(false);
             Log.i(TAG, "DT2W control node not found");
             return;
         }
@@ -127,39 +126,51 @@ public class DeviceSettingsFragment extends PreferenceFragmentCompat
         pref.setOnPreferenceChangeListener(this);
     }
 
-    private void setUpCpuidleGovernor() {
-        ListPreference pref = findPreference(CpuidleController.KEY_CPUIDLE_GOVERNOR);
+    private void setUpDynamicListPreference(
+            String key, boolean supported, List<String> options, String currentValue) {
+        ListPreference pref = findPreference(key);
         if (pref == null) {
             return;
         }
-        List<String> governors = CpuidleController.getAvailableGovernors();
-        CharSequence[] entries = governors.toArray(new CharSequence[0]);
+        if (!supported) {
+            pref.setVisible(false);
+            return;
+        }
+        CharSequence[] entries = options.toArray(new CharSequence[0]);
         pref.setEntries(entries);
         pref.setEntryValues(entries);
-        String currentGov = CpuidleController.getCurrentGovernor();
-        pref.setValue(currentGov);
-        pref.setSummary(currentGov);
-        pref.setOnPreferenceChangeListener(this);
+        pref.setValue(currentValue);
+        pref.setSummary(currentValue);
+        if (options.size() <= 1) {
+            pref.setEnabled(false);
+        } else {
+            pref.setOnPreferenceChangeListener(this);
+        }
+    }
+
+    private void setUpCpuidleGovernor() {
+        setUpDynamicListPreference(
+                CpuidleController.KEY_CPUIDLE_GOVERNOR,
+                CpuidleController.isSupported(),
+                CpuidleController.getAvailableGovernors(),
+                CpuidleController.getCurrentGovernor());
     }
 
     private void setUpIoScheduler() {
-        ListPreference pref = findPreference(IoSchedulerController.KEY_IO_SCHEDULER);
-        if (pref == null) {
-            return;
-        }
-        List<String> schedulers = IoSchedulerController.getAvailableSchedulers();
-        CharSequence[] entries = schedulers.toArray(new CharSequence[0]);
-        pref.setEntries(entries);
-        pref.setEntryValues(entries);
-        String currentSched = IoSchedulerController.getCurrentScheduler();
-        pref.setValue(currentSched);
-        pref.setSummary(currentSched);
-        pref.setOnPreferenceChangeListener(this);
+        setUpDynamicListPreference(
+                IoSchedulerController.KEY_IO_SCHEDULER,
+                IoSchedulerController.isSchedulerSupported(),
+                IoSchedulerController.getAvailableSchedulers(),
+                IoSchedulerController.getCurrentScheduler());
     }
 
     private void setUpReadahead() {
         ListPreference pref = findPreference(IoSchedulerController.KEY_READ_AHEAD);
         if (pref == null) {
+            return;
+        }
+        if (!IoSchedulerController.isReadaheadSupported()) {
+            pref.setVisible(false);
             return;
         }
         String currentKb = IoSchedulerController.getCurrentReadaheadKb();
@@ -169,23 +180,20 @@ public class DeviceSettingsFragment extends PreferenceFragmentCompat
     }
 
     private void setUpTcpCongestion() {
-        ListPreference pref = findPreference(TcpCongestionController.KEY_TCP_CONGESTION);
-        if (pref == null) {
-            return;
-        }
-        List<String> algos = TcpCongestionController.getAvailableCongestionAlgorithms();
-        CharSequence[] entries = algos.toArray(new CharSequence[0]);
-        pref.setEntries(entries);
-        pref.setEntryValues(entries);
-        String currentCc = TcpCongestionController.getCurrentCongestion();
-        pref.setValue(currentCc);
-        pref.setSummary(currentCc);
-        pref.setOnPreferenceChangeListener(this);
+        setUpDynamicListPreference(
+                TcpCongestionController.KEY_TCP_CONGESTION,
+                TcpCongestionController.isSupported(),
+                TcpCongestionController.getAvailableCongestionAlgorithms(),
+                TcpCongestionController.getCurrentCongestion());
     }
 
     private void setUpProactiveCompaction() {
         ListPreference pref = findPreference(CompactionController.KEY_PROACTIVE_COMPACTION);
         if (pref == null) {
+            return;
+        }
+        if (!CompactionController.isSupported()) {
+            pref.setVisible(false);
             return;
         }
         String currentVal = CompactionController.getProactiveness();

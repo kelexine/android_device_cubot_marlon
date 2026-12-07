@@ -53,8 +53,7 @@ public class GesturesSettingsFragment extends PreferenceFragmentCompat
             return;
         }
         if (!DoubleTapToWakeController.isSupported()) {
-            pref.setEnabled(false);
-            pref.setSummary(R.string.feature_not_supported_summary);
+            pref.setVisible(false);
             Log.i(TAG, "DT2W control node not found");
             return;
         }
@@ -69,12 +68,11 @@ public class GesturesSettingsFragment extends PreferenceFragmentCompat
         }
 
         if (!GestureNodeController.isSupported(gesture)) {
-            pref.setEnabled(false);
-            pref.setSummary(R.string.feature_not_supported_summary);
+            pref.setVisible(false);
             if (gesture.configurableAction) {
                 Preference actionPref = findPreference(gesture.actionPreferenceKey());
                 if (actionPref != null) {
-                    actionPref.setEnabled(false);
+                    actionPref.setVisible(false);
                 }
             }
             Log.i(TAG, "No control node for " + gesture.preferenceKey);
