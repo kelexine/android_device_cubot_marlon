@@ -23,6 +23,7 @@ import androidx.preference.PreferenceFragmentCompat;
 import androidx.preference.SwitchPreferenceCompat;
 
 import org.lineageos.settings.device.R;
+import org.lineageos.settings.device.utils.FileUtils;
 
 import vendor.cubot.hardware.encore.EncoreStats;
 import vendor.cubot.hardware.encore.IEncore;
@@ -91,8 +92,12 @@ public class EncoreSettingsFragment extends PreferenceFragmentCompat
         }
 
         if (mTouchBoostPref != null) {
-            mTouchBoostPref.setChecked(mClient.isTouchBoost());
-            mTouchBoostPref.setOnPreferenceChangeListener(this);
+            if (!FileUtils.isFileWritable("/proc/touchpanel/game_mode")) {
+                mTouchBoostPref.setVisible(false);
+            } else {
+                mTouchBoostPref.setChecked(mClient.isTouchBoost());
+                mTouchBoostPref.setOnPreferenceChangeListener(this);
+            }
         }
 
         if (mThermalPref != null) {
