@@ -52,10 +52,14 @@ AXION_CPU_AUDIO := 0-7
 # Bypass charging: unsupported, no input_suspend node on this kernel
 BYPASS_CHARGE_SUPPORTED := false
 
-# GMS Configuration (Full GMS variant without Google Telecomm)
-WITH_GMS := true
+# GMS Configuration (defaults to GMS without Google Telecomm; respects vanilla)
 TARGET_GAPPS_VARIANT ?= gms
-TARGET_INCLUDE_GOOGLE_TELECOMM := false
+ifeq ($(TARGET_GAPPS_VARIANT),vanilla)
+WITH_GMS := false
+else
+WITH_GMS ?= true
+endif
+TARGET_INCLUDE_GOOGLE_TELECOMM ?= false
 
 
 # Inherit some common Lineage stuff.
@@ -73,7 +77,9 @@ PRODUCT_BRAND := CUBOT
 PRODUCT_MODEL := P50
 PRODUCT_MANUFACTURER := cubot
 
+ifeq ($(WITH_GMS),true)
 PRODUCT_GMS_CLIENTID_BASE := android-cubot
+endif
 
 PRODUCT_BUILD_PROP_OVERRIDES += \
     BuildDesc="full_v956-user 11 RP1A.200720.011 20220816 release-keys" \
