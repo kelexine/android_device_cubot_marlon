@@ -24,10 +24,6 @@ namespace {
 
 constexpr int32_t kUncalibratedMtkDesignUah = 294000;
 constexpr int32_t kUncalibratedMtkFullUah = 2946000;
-constexpr int32_t kAcMaxVoltageUv = 5000000;    // 5.0V
-constexpr int32_t kAcMaxCurrentUa = 2000000;    // 2.0A (10W)
-constexpr int32_t kUsbMaxVoltageUv = 5000000;   // 5.0V
-constexpr int32_t kUsbMaxCurrentUa = 500000;    // 500mA (2.5W)
 
 constexpr const char* kMmcPreEolPath = "/sys/block/mmcblk0/device/pre_eol_info";
 constexpr const char* kMmcLifeTimePath = "/sys/block/mmcblk0/device/life_time";
@@ -221,16 +217,6 @@ void MarlonHealth::UpdateHealthInfo(HealthInfo* health_info) {
         health_info->maxChargingCurrentMicroamps = 0;
         health_info->maxChargingVoltageMicrovolts = 0;
     } else {
-        if (health_info->chargerAcOnline) {
-            health_info->maxChargingVoltageMicrovolts = kAcMaxVoltageUv;
-            health_info->maxChargingCurrentMicroamps =
-                    std::max(health_info->maxChargingCurrentMicroamps, kAcMaxCurrentUa);
-        } else if (health_info->chargerUsbOnline) {
-            health_info->maxChargingVoltageMicrovolts = kUsbMaxVoltageUv;
-            health_info->maxChargingCurrentMicroamps =
-                    std::max(health_info->maxChargingCurrentMicroamps, kUsbMaxCurrentUa);
-        }
-
         if (health_info->batteryStatus == BatteryStatus::DISCHARGING ||
             health_info->batteryStatus == BatteryStatus::UNKNOWN) {
             health_info->batteryStatus =
