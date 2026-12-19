@@ -5,5 +5,8 @@ ro.com.google.acsa=true
 ro.opa.eligible_device=true
 ro.setupwizard.rotation_locked=true
 
+# AxionOS memory tuning (applied to /proc/sys/vm/swappiness by init.rc)
+persist.sys.ax_mem.swappiness=120
+
 
 
