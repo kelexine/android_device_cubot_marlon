@@ -97,7 +97,7 @@ int blinkLedChannel(int level, int onMS, int offMS, int* preStatus) {
         writeStr(kRedTriggerFile, "pwm_mode");
         writeInt(kRedLedFile, kFullBrightness);
     } else {
-        writeStr(kRedTriggerFile, "cc_mode");
+        writeStr(kRedTriggerFile, "register_mode");
         writeInt(kRedLedFile, kFullBrightness);
     }
 
