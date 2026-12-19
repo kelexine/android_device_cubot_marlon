@@ -43,8 +43,8 @@ BOARD_KERNEL_IMAGE_NAME := Image.gz
 BOARD_KERNEL_SEPARATED_DTBO := true
 BOARD_INCLUDE_DTB_IN_BOOTIMG := true
 
-# Kernel - build from source (marlon_defconfig)
-TARGET_KERNEL_CONFIG := marlon_defconfig
+# Kernel - build from source (7.3 GKI + marlon.fragment)
+TARGET_KERNEL_CONFIG := gki_defconfig marlon.fragment
 TARGET_KERNEL_SOURCE := kernel/cubot/marlon
 TARGET_KERNEL_CLANG_COMPILE := true
 TARGET_KERNEL_ADDITIONAL_FLAGS := \
@@ -59,7 +59,6 @@ BOARD_VENDOR_KERNEL_MODULES_LOAD := \
     wmt_chrdev_wifi.ko \
     wlan_drv_gen4m.ko \
     met.ko \
-    trace_mmstat.ko \
     kheaders.ko
 
 # DTB & DTBO packaging configs for inline compilation (primary route)
