@@ -115,17 +115,6 @@ sysclktz 0
     mount cgroup none /acct cpuacct
     mkdir /acct/uid
 
-    # Create energy-aware scheduler tuning nodes
-    mkdir /dev/stune
-    mount cgroup none /dev/stune schedtune
-    mkdir /dev/stune/foreground
-    chown system system /dev/stune
-    chown system system /dev/stune/foreground
-    chown system system /dev/stune/tasks
-    chown system system /dev/stune/foreground/tasks
-    chmod 0664 /dev/stune/tasks
-    chmod 0664 /dev/stune/foreground/tasks
-
     restorecon_recursive /mnt
     # Support legacy paths
     symlink /sdcard /mnt/sdcard
