@@ -28,6 +28,7 @@ allow ccci_fsd sysfs_boot_info:file r_file_perms;
 
 # Linux 7.3 init / proc / tracing rules observed on enforcing bringup
 allow init proc_swappiness:file rw_file_perms;
+allow init { proc_tcp_cc proc_compaction }:file w_file_perms;
 allow init debugfs_bootreceiver_tracing:dir { write add_name };
 allow init socket_device:sock_file { create setattr };
 allow { proc_perfmgr proc_cpufreq } proc:filesystem associate;

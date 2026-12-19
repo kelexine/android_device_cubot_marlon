@@ -3,3 +3,6 @@
 
 # Power-off alarm: next-alarm UTC epoch published by the framework app.
 vendor.pwroff_alarm.    u:object_r:vendor_pwroff_alarm_prop:s0
+
+# DeviceSettings privileged kernel sysctl properties
+persist.vendor.kernel.  u:object_r:vendor_kernel_tuning_prop:s0

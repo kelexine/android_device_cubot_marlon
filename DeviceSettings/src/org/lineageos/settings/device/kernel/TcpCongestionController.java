@@ -8,6 +8,7 @@
 
 package org.lineageos.settings.device.kernel;
 
+import android.os.SystemProperties;
 import android.util.Log;
 
 import org.lineageos.settings.device.utils.FileUtils;
@@ -20,6 +21,7 @@ public final class TcpCongestionController {
     private static final String TAG = "DeviceSettings-TcpCc";
     public static final String KEY_TCP_CONGESTION = "kernel_tcp_congestion";
     public static final String DEFAULT_CONGESTION = "bbr";
+    private static final String PROP_TCP_CC = "persist.vendor.kernel.tcp_cc";
 
     private static final String NODE_CURRENT_CONGESTION =
             "/proc/sys/net/ipv4/tcp_congestion_control";
@@ -31,8 +33,7 @@ public final class TcpCongestionController {
     }
 
     public static boolean isSupported() {
-        return FileUtils.isFileReadable(NODE_CURRENT_CONGESTION)
-                && FileUtils.isFileWritable(NODE_CURRENT_CONGESTION);
+        return FileUtils.isFileReadable(NODE_CURRENT_CONGESTION);
     }
 
     public static String getCurrentCongestion() {
@@ -41,14 +42,21 @@ public final class TcpCongestionController {
     }
 
     public static boolean setCongestion(String cc) {
-        if (cc == null || cc.isEmpty()) {
+        if (cc == null || cc.trim().isEmpty()) {
             return false;
         }
-        boolean success = FileUtils.writeLine(NODE_CURRENT_CONGESTION, cc.trim());
-        if (!success) {
-            Log.w(TAG, "Failed to write tcp congestion algorithm: " + cc);
+        String trimmed = cc.trim();
+        if (!getAvailableCongestionAlgorithms().contains(trimmed)) {
+            Log.w(TAG, "Unsupported tcp congestion algorithm: " + trimmed);
+            return false;
         }
-        return success;
+        try {
+            SystemProperties.set(PROP_TCP_CC, trimmed);
+            return true;
+        } catch (RuntimeException e) {
+            Log.w(TAG, "Failed to set " + PROP_TCP_CC + "=" + trimmed, e);
+            return false;
+        }
     }
 
     public static List<String> getAvailableCongestionAlgorithms() {

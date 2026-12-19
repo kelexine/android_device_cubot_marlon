@@ -8,6 +8,7 @@
 
 package org.lineageos.settings.device.kernel;
 
+import android.os.SystemProperties;
 import android.util.Log;
 
 import org.lineageos.settings.device.utils.FileUtils;
@@ -17,6 +18,8 @@ public final class CompactionController {
     private static final String TAG = "DeviceSettings-Compaction";
     public static final String KEY_PROACTIVE_COMPACTION = "kernel_proactive_compaction";
     public static final String DEFAULT_PROACTIVENESS = "20";
+    private static final String PROP_COMPACTION =
+            "persist.vendor.kernel.compaction_proactiveness";
 
     private static final String NODE_PROACTIVENESS =
             "/proc/sys/vm/compaction_proactiveness";
@@ -26,8 +29,7 @@ public final class CompactionController {
     }
 
     public static boolean isSupported() {
-        return FileUtils.isFileReadable(NODE_PROACTIVENESS)
-                && FileUtils.isFileWritable(NODE_PROACTIVENESS);
+        return FileUtils.isFileReadable(NODE_PROACTIVENESS);
     }
 
     public static String getProactiveness() {
@@ -36,13 +38,21 @@ public final class CompactionController {
     }
 
     public static boolean setProactiveness(String value) {
-        if (value == null || value.isEmpty()) {
+        if (value == null || value.trim().isEmpty()) {
             return false;
         }
-        boolean success = FileUtils.writeLine(NODE_PROACTIVENESS, value.trim());
-        if (!success) {
-            Log.w(TAG, "Failed to write compaction_proactiveness: " + value);
+        String trimmed = value.trim();
+        try {
+            int level = Integer.parseInt(trimmed);
+            if (level < 0 || level > 100) {
+                Log.w(TAG, "Out-of-range compaction_proactiveness: " + trimmed);
+                return false;
+            }
+            SystemProperties.set(PROP_COMPACTION, String.valueOf(level));
+            return true;
+        } catch (RuntimeException e) {
+            Log.w(TAG, "Failed to set " + PROP_COMPACTION + "=" + trimmed, e);
+            return false;
         }
-        return success;
     }
 }

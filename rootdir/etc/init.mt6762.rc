@@ -72,6 +72,13 @@ on charger
     write /proc/perfmgr/boost_ctrl/cpu_ctrl/boot_freq "-1 -1 -1 -1"
     write /sys/devices/platform/10012000.dvfsrc/helio-dvfsrc/dvfsrc_req_ddr_opp "-1"
 
+# Privileged sysctl writes for DeviceSettings (avoids EPERM chown on 7.3)
+on property:persist.vendor.kernel.tcp_cc=*
+    write /proc/sys/net/ipv4/tcp_congestion_control ${persist.vendor.kernel.tcp_cc}
+
+on property:persist.vendor.kernel.compaction_proactiveness=*
+    write /proc/sys/vm/compaction_proactiveness ${persist.vendor.kernel.compaction_proactiveness}
+
     write /proc/hps/enabled 0
     write /sys/devices/system/cpu/cpu0/online 1
     write /sys/devices/system/cpu/cpu1/online 1

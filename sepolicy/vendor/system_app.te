@@ -34,3 +34,7 @@ allow system_app sysfs_zram:file r_file_perms;
 # Block queue scheduler read access for DeviceSettings
 allow system_app sysfs_devices_block:dir r_dir_perms;
 allow system_app sysfs_devices_block:file r_file_perms;
+
+# Privileged kernel sysctl triggers handled by init
+set_prop(system_app, vendor_kernel_tuning_prop)
+get_prop(system_app, vendor_kernel_tuning_prop)
