@@ -6,4 +6,8 @@ allow radio system_app_data_file:file r_file_perms;
 # Netdagent UDP sockets
 allow netdagent self:udp_socket { create ioctl };
 
+# RIL property reads observed on 7.3 bringup
+get_prop(rild, system_mtk_gwsd_prop)
+get_prop(rild, radio_cdma_ecm_prop)
+
 

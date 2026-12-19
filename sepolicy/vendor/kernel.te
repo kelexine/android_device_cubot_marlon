@@ -1,3 +1,8 @@
 # MediaTek connectivity worker thread (mtk_wmtd_worker)
 allow kernel fuse:dir search;
 dontaudit kernel self:capability dac_read_search;
+
+# Linux 7.3 SELinux enforces system:firmware_load on request_firmware()
+# (4.19 ignored READING_FIRMWARE). Legacy vendor policy labels /vendor/firmware/*
+# as vendor_file rather than vendor_firmware_file.
+allow kernel vendor_file:system firmware_load;

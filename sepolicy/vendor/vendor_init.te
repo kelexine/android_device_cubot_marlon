@@ -21,3 +21,10 @@ allow vendor_init vendor_userdir_file:dir { add_name write };
 # Properties
 allow vendor_init default_prop:property_service set;
 allow vendor_init vts_status_prop:file read;
+get_prop(vendor_init, init_service_status_private_prop)
+set_prop(vendor_init, vendor_mtk_emcamera_prop)
+set_prop(vendor_init, vendor_mtk_graphics_hwc_latch_unsignaled_prop)
+
+# Kernel tuning procfs writes observed on 7.3 bringup
+allow vendor_init proc_perf:file write;
+allow vendor_init proc_security:file write;

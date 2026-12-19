@@ -22,7 +22,28 @@ allowxperm tee rpmb_device:chr_file ioctl 0x000d;
 allow init sysfs_leds:lnk_file r_file_perms;
 allow init sysfs:file setattr;
 
-# Allow ccci_fsd to read /proc/version
+# Allow ccci_fsd to read /proc/version and DT chosen/atag,boot
 allow ccci_fsd proc_version:file r_file_perms;
+allow ccci_fsd sysfs_boot_info:file r_file_perms;
+
+# Linux 7.3 init / proc / tracing rules observed on enforcing bringup
+allow init proc_swappiness:file rw_file_perms;
+allow init debugfs_bootreceiver_tracing:dir { write add_name };
+allow init socket_device:sock_file { create setattr };
+allow { proc_perfmgr proc_cpufreq } proc:filesystem associate;
+
+# Wakeup source names under /sys/devices/platform/.../wakeup/
+allow system_suspend sysfs:file r_file_perms;
+
+# DT compatible read for fuelgauged_nvram
+allow fuelgauged_nvram sysfs_dt_firmware_android:dir r_dir_perms;
+allow fuelgauged_nvram sysfs_dt_firmware_android:file r_file_perms;
+
+# Framework/HAL property reads observed on 7.3 bringup
+get_prop(audioserver, vendor_default_prop)
+get_prop(surfaceflinger, vendor_default_prop)
+get_prop(mediaserver, vendor_default_prop)
+get_prop(mediacodec, default_prop)
+get_prop(bip, net_dns_prop)
 
 
