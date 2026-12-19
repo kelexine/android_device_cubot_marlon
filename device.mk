@@ -6,6 +6,11 @@
 # Enable updating of APEXes
 $(call inherit-product, $(SRC_TARGET_DIR)/product/updatable_apex.mk)
 
+# Android Virtualization Framework (pKVM); VmTerminalApp is apex-bundled
+$(call inherit-product, packages/modules/Virtualization/build/apex/product_packages.mk)
+# No RKP HAL on the A11 vendor stack
+PRODUCT_AVF_REMOTE_ATTESTATION_DISABLED := true
+
 # Enable project quotas and casefolding for emulated storage without sdcardfs
 $(call inherit-product, $(SRC_TARGET_DIR)/product/emulated_storage.mk)
 
